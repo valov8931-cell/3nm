@@ -1,0 +1,881 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Window = Rayfield:CreateWindow({
+   Name = "ThunderWare  v2",
+   Icon = 0, -- Icon in Topbar. Can use Lucide Icons (string) or Roblox Image (number). 0 to use no icon (default).
+   LoadingTitle = "ThunderWare  v2",
+   LoadingSubtitle = "by 3NMNN",
+   ShowText = "Rayfield", -- for mobile users to unhide Rayfield, change if you'd like
+   Theme = "Ocean", -- Check https://docs.sirius.menu/rayfield/configuration/themes
+
+   ToggleUIKeybind = "K", -- The keybind to toggle the UI visibility (string like "K" or Enum.KeyCode)
+
+   DisableRayfieldPrompts = false,
+   DisableBuildWarnings = false, -- Prevents Rayfield from emitting warnings when the script has a version mismatch with the interface.
+
+   -- ScriptID = "sid_xxxxxxxxxxxx", -- Your Script ID from developer.sirius.menu — enables analytics, managed keys, and script hosting
+
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = nil, -- Create a custom folder for your hub/game
+      FileName = "Big Hub"
+   },
+
+   Discord = {
+      Enabled = false, -- Prompt the user to join your Discord server if their executor supports it
+      Invite = "noinvitelink", -- The Discord invite code, do not include Discord.gg/. E.g. Discord.gg/ABCD would be ABCD
+      RememberJoins = true -- Set this to false to make them join the Discord every time they load it up
+   },
+
+   KeySystem = False,
+   KeySettings = {
+      Title = "key for soliware hub",
+      Subtitle = "get key from discord",
+      Note = "https://discord.gg/QAbTjZvck", -- Use this to tell the user how to get a key
+      FileName = "Key soliware", -- It is recommended to use something unique, as other scripts using Rayfield may overwrite your key file
+      SaveKey = false, -- The user's key will be saved, but if you change the key, they will be unable to use your script
+      GrabKeyFromSite = false, -- If this is true, set Key below to the RAW site you would like Rayfield to get the key from
+      Key = {"nmnn- jc6g3-2jd-ggdf2jhg"} -- List of keys that the system will accept, can be RAW file links (pastebin, github, etc.) or simple strings ("hello", "key22")
+   }
+})
+
+local Tab = Window:CreateTab("Main", nil) -- Title, Image
+local Section = Tab:CreateSection("movement")
+
+local Slider = Tab:CreateSlider({
+   Name = "Air strafe speed",
+   Range = {1, 700},
+   Increment = 1,
+   Suffix = "speed",
+   CurrentValue = 16,
+   Flag = "Speed", -- A flag is the identifier for the configuration file; make sure every element has a different flag if you're using configuration saving to ensure no overlaps
+   Callback = function(Value)
+   game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = Value
+   game.Players.LocalPlayer.Character.HumanoidRootPart.Velocity = Vector3.new(Value, game.Players.LocalPlayer.Character.HumanoidRootPart.Velocity.y, Value)
+   end,
+})
+
+local Slider = Tab:CreateSlider({
+   Name = "Virtual strafe",
+   Range = {0, 2000},
+   Increment = 1,
+   Suffix = "strafe",
+   CurrentValue = 16,
+   Flag = "VirtualStrafeSetting", -- A flag is the identifier for the configuration file; make sure every element has a different flag if you're using configuration saving to ensure no overlaps
+   Callback = function(Value)
+    game.Players.LocalPlayer.Character.HumanoidRootPart.Velocity = Vector3.new(Value, game.Players.LocalPlayer.Character.HumanoidRootPart.Velocity.y, Value)
+
+   end,
+})
+
+local Section = Tab:CreateSection("Other")
+
+
+
+local Button = Tab:CreateButton({
+   Name = "Remove Walls",
+   Callback = function()
+      print("Removing walls from the map...")
+      
+      local function makeTransparent(obj)
+         if obj:IsA("BasePart") then
+            obj.Transparency = 1
+            obj.CanCollide = false
+         end
+      end
+      
+      -- Remove all walls in workspace
+      for _, object in pairs(game.Workspace:GetDescendants()) do
+         if object:IsA("BasePart") then
+            -- Check if it looks like a wall/barrier
+            local name = object.Name:lower()
+            if name:find("wall") or name:find("barrier") or name:find("fence") or 
+               name:find("obstacle") or name:find("block") or name:find("invisible") then
+               makeTransparent(object)
+            end
+         end
+      end
+      
+      -- Also try to remove any parts named with common barrier patterns
+      local workspace = game.Workspace
+      for _, obj in pairs(workspace:GetChildren()) do
+         if obj:IsA("BasePart") and (obj.Name:find("Wall") or obj.Name:find("Barrier")) then
+            makeTransparent(obj)
+         end
+         
+         -- Check descendants
+         for _, child in pairs(obj:GetDescendants()) do
+            if child:IsA("BasePart") then
+               makeTransparent(child)
+            end
+         end
+      end
+      
+      print("Walls removed!")
+   end,
+})
+
+local Button = Tab:CreateButton({
+   Name = "Restore Walls",
+   Callback = function()
+      print("Restoring walls...")
+      
+      -- Reload or respawn to restore walls
+      local player = game.Players.LocalPlayer
+      if player and player.Character then
+         player.Character:Destroy()
+      end
+      
+      print("Walls restored - character respawned")
+   end,
+})
+
+
+local Keybind = Tab:CreateKeybind({
+   Name = "emote 360 spin",
+   CurrentKeybind = "Q",
+   HoldToInteract = false,
+   Flag = "Q",
+   Callback = function(Keybind)
+   game:GetService("ReplicatedStorage").Remotes.PlayEmote:FireServer("dab")
+   print ("emote 360 spin")
+   game.Players.LocalPlayer.Character.HumanoidRootPart.RotVelocity = Vector3.new(0, 16, 0)
+   end,
+
+})
+
+
+local Slider = Tab:CreateSlider({
+   Name = " emote spin speed",
+   Range = {0, 1000},
+   Increment = 1,
+   Suffix = "speed",
+   CurrentValue = 16,
+   Flag = "EmoteSpinSpeedSetting", -- A flag is the identifier for the configuration file; make sure every element has a different flag if you're using configuration saving to ensure no overlaps
+   Callback = function(Value)
+   game.Players.LocalPlayer.Character.HumanoidRootPart.RotVelocity = Vector3.new(0, Value, 0)
+   end,
+})
+
+
+local Toggle = Tab:CreateToggle({
+   Name = "moveable emote hop",
+   CurrentValue = false,
+   Flag = "Toggle1", -- A flag is the identifier for the configuration file; make sure every element has a different flag if you're using configuration saving to ensure no overlaps
+   Callback = function(Value)
+   print ("moveable emote hop")
+
+   end,
+})
+
+local Keybind = Tab:CreateKeybind({
+   Name = "easy bounce",
+   CurrentKeybind = "keybind",
+   HoldToInteract = false,
+   Flag = "Keybind1", -- A flag is the identifier for the configuration file. Make sure every element has a different flag if you're using configuration saving to ensure no overlaps
+   Callback = function(Keybind)
+    print ("easy bounce")
+    enableBounce = not enableBounce
+while enableBounce do
+    game.Players.LocalPlayer.Character.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+    wait(0.1)
+    game.Players.LocalPlayer.Character.Humanoid:ChangeState(Enum.HumanoidStateType.FreeFall)
+    wait(0.5)
+end
+   end,
+})
+
+local Button = Tab:CreateButton({
+   Name = "Cactus hitbox expander",
+   Callback = function()
+   print("Expanding cactus hitboxes...")
+      for _, cactus in pairs(game.Workspace:GetDescendants()) do
+         if cactus.Name:lower():find("cactus") and cactus:IsA("BasePart") then
+            cactus.Size = Vector3.new(10, 10, 10) -- Increase hitbox size
+         end
+      end
+   end,
+})
+
+
+local Section = Tab:CreateSection("Auto")
+
+local autoFarmEnabled = false
+local autoFarmConnection = nil
+
+local Toggle = Tab:CreateToggle({
+   Name = " Auto Farm",
+   CurrentValue = false,
+   Flag = "AutoFarm",
+   Callback = function(Value)
+      autoFarmEnabled = Value
+      print("Evade Auto Farm " .. (Value and "enabled" or "disabled"))
+      
+      if Value then
+         if autoFarmConnection then
+            autoFarmConnection:Disconnect()
+         end
+         
+         autoFarmConnection = game:GetService("RunService").Heartbeat:Connect(function()
+            if not autoFarmEnabled then
+               return
+            end
+            
+            local player = game.Players.LocalPlayer
+            if not player or not player.Character then
+               return
+            end
+            
+            local humanoidRootPart = player.Character:FindFirstChild("HumanoidRootPart")
+            if not humanoidRootPart then
+               return
+            end
+            
+            -- Check all players for downed state
+            for _, targetPlayer in pairs(game.Players:GetPlayers()) do
+               if targetPlayer ~= player and targetPlayer.Character then
+                  local targetHumanoid = targetPlayer.Character:FindFirstChild("Humanoid")
+                  local targetHRP = targetPlayer.Character:FindFirstChild("HumanoidRootPart")
+                  
+                  -- Check if player is downed (health > 0 but in downed state)
+                  if targetHumanoid and targetHRP and targetHumanoid.Health > 0 then
+                     -- Look for downed animation or state
+                     local isDown = targetHumanoid:GetState() == Enum.HumanoidStateType.Landed or 
+                                   (targetPlayer.Character:FindFirstChild("Humanoid") and 
+                                    targetPlayer.Character.Humanoid:GetState() == Enum.HumanoidStateType.GettingUp)
+                     
+                     if isDown or (targetHumanoid.Health < targetHumanoid.MaxHealth * 0.3) then
+                        -- Teleport to downed player
+                        humanoidRootPart.CFrame = targetHRP.CFrame + Vector3.new(5, 0, 0)
+                        
+                        -- Attempt to revive by interacting
+                        local reviveEvent = game:FindFirstChild("Remotes") or game.ReplicatedStorage:FindFirstChild("Remotes")
+                        if reviveEvent then
+                           local revive = reviveEvent:FindFirstChild("Revive")
+                           if revive then
+                              revive:FireServer(targetPlayer)
+                           end
+                        end
+                        
+                        wait(0.5)
+                        break
+                     end
+                  end
+               end
+            end
+         end)
+      else
+         if autoFarmConnection then
+            autoFarmConnection:Disconnect()
+            autoFarmConnection = nil
+         end
+         print("Auto Farm stopped")
+      end
+   end,
+})
+
+local Slider = Tab:CreateSlider({
+   Name = "Auto Farm Range",
+   Range = {10, 500},
+   Increment = 10,
+   Suffix = "studs",
+   CurrentValue = 100,
+   Flag = "AutoFarmRange",
+   Callback = function(Value)
+   end,
+})
+
+local Button = Tab:CreateButton({
+   Name = "Manual Revive",
+   Callback = function()
+      local player = game.Players.LocalPlayer
+      local nearestDown = nil
+      local closestDistance = 100
+      
+      for _, targetPlayer in pairs(game.Players:GetPlayers()) do
+         if targetPlayer ~= player and targetPlayer.Character then
+            local targetHRP = targetPlayer.Character:FindFirstChild("HumanoidRootPart")
+            if targetHRP then
+               local distance = (player.Character.HumanoidRootPart.Position - targetHRP.Position).Magnitude
+               if distance < closestDistance then
+                  closestDistance = distance
+                  nearestDown = targetPlayer
+               end
+            end
+         end
+      end
+      
+      if nearestDown then
+         print("Reviving " .. nearestDown.Name)
+         player.Character.HumanoidRootPart.CFrame = nearestDown.Character.HumanoidRootPart.CFrame + Vector3.new(5, 0, 0)
+      end
+   end,
+})
+
+
+
+local Section = Tab:CreateSection("full bright")
+
+local Button = Tab:CreateButton({
+   Name = "Full brightness",
+   Callback = function()
+   game:GetService ("Lighting").Brightness = 10
+   end,
+})
+
+
+
+local Button = Tab:CreateButton({
+   Name = "Fog Skybox",
+   Callback = function()
+      local lighting = game:GetService("Lighting")
+      local sky = lighting:FindFirstChild("Sky")
+      
+      -- Remove existing sky if present
+      if sky then
+         sky:Destroy()
+      end
+      
+      -- Create new sky instance
+      sky = Instance.new("Sky")
+      sky.Parent = lighting
+      
+      -- Set fog skybox textures
+      sky.SkyboxBk = "rbxasset://textures/sky/sky512_bk.png"
+      sky.SkyboxDn = "rbxasset://textures/sky/sky512_dn.png"
+      sky.SkyboxFt = "rbxasset://textures/sky/sky512_ft.png"
+      sky.SkyboxLf = "rbxasset://textures/sky/sky512_lf.png"
+      sky.SkyboxRt = "rbxasset://textures/sky/sky512_rt.png"
+      sky.SkyboxUp = "rbxasset://textures/sky/sky512_up.png"
+      
+      -- Remove old atmosphere if exists
+      for _, obj in pairs(lighting:GetChildren()) do
+         if obj:IsA("Atmosphere") then
+            obj:Destroy()
+         end
+      end
+      
+      -- Add fog atmosphere
+      local atmosphere = Instance.new("Atmosphere")
+      atmosphere.Density = 0.5
+      atmosphere.Color = Color3.fromRGB(170, 180, 190)
+      atmosphere.Glare = 0.2
+      atmosphere.Parent = lighting
+      
+      -- Adjust lighting for fog
+      lighting.Ambient = Color3.fromRGB(160, 170, 180)
+      lighting.OutdoorAmbient = Color3.fromRGB(160, 170, 180)
+      lighting.Brightness = 1.2
+      lighting.ClockTime = 14
+      
+      print("Fog skybox applied!")
+      Rayfield:Notify({
+         Title = "Skybox Applied",
+         Content = "Fog skybox has been applied successfully",
+         Duration = 3,
+         Image = 17279797387
+      })
+   end,
+})
+
+local Button = Tab:CreateButton({
+   Name = "Clear Skybox",
+   Callback = function()
+      local lighting = game:GetService("Lighting")
+      
+      -- Remove sky
+      local sky = lighting:FindFirstChild("Sky")
+      if sky then
+         sky:Destroy()
+      end
+      
+      -- Remove atmosphere
+      for _, obj in pairs(lighting:GetChildren()) do
+         if obj:IsA("Atmosphere") then
+            obj:Destroy()
+         end
+      end
+      
+      -- Reset lighting
+      lighting.Ambient = Color3.fromRGB(200, 200, 200)
+      lighting.OutdoorAmbient = Color3.fromRGB(200, 200, 200)
+      lighting.Brightness = 2
+      
+      print("Skybox cleared!")
+      Rayfield:Notify({
+         Title = "Skybox Cleared",
+         Content = "Skybox has been removed",
+         Duration = 3,
+         Image = 4483362458,
+      })
+   end,
+})
+
+
+
+local Section = Tab:CreateSection("Custom script")
+
+
+local evadeDashEnabled = false
+local evadeDashConnection = nil
+local controlHeld = false
+
+local Button = Tab:CreateButton({
+   Name = "Evade Downed Dash (Hold Ctrl)",
+   Callback = function()
+      evadeDashEnabled = not evadeDashEnabled
+      print("Evade Downed Dash " .. (evadeDashEnabled and "ENABLED - Hold CTRL to dash while downed" or "DISABLED"))
+      
+      if evadeDashEnabled then
+         local UserInputService = game:GetService("UserInputService")
+         
+         -- Track Ctrl key state
+         UserInputService.InputBegan:Connect(function(input, gameProcessed)
+            if input.KeyCode == Enum.KeyCode.LeftCtrl or input.KeyCode == Enum.KeyCode.RightCtrl then
+               controlHeld = true
+            end
+         end)
+         
+         UserInputService.InputEnded:Connect(function(input, gameProcessed)
+            if input.KeyCode == Enum.KeyCode.LeftCtrl or input.KeyCode == Enum.KeyCode.RightCtrl then
+               controlHeld = false
+            end
+         end)
+         
+         -- Main dash loop
+         if evadeDashConnection then
+            evadeDashConnection:Disconnect()
+         end
+         
+         evadeDashConnection = game:GetService("RunService").Heartbeat:Connect(function()
+            if not evadeDashEnabled then
+               return
+            end
+            
+            local player = game.Players.LocalPlayer
+            if not player or not player.Character then
+               return
+            end
+            
+            local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+            local hrp = player.Character:FindFirstChild("HumanoidRootPart")
+            
+            if not humanoid or not hrp then
+               return
+            end
+            
+            -- Check if player is downed (using different state checks)
+            local isDowned = humanoid:GetState() == Enum.HumanoidStateType.Landed or
+                           humanoid:GetState() == Enum.HumanoidStateType.GettingUp or
+                           humanoid:GetState() == Enum.HumanoidStateType.Ragdoll or
+                           humanoid:GetState() == Enum.HumanoidStateType.Jumping
+            
+            if isDowned and controlHeld then
+               -- Get camera direction for dash
+               local camera = workspace.CurrentCamera
+               local moveDirection = (camera.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit
+               
+               -- Apply dash velocity (adjustable speed)
+               local dashSpeed = 150
+               hrp.Velocity = moveDirection * dashSpeed + Vector3.new(0, hrp.Velocity.Y, 0)
+               
+               -- Optional: Add particle effect or feedback
+               print("Dashing while downed!")
+            end
+         end)
+      else
+         if evadeDashConnection then
+            evadeDashConnection:Disconnect()
+            evadeDashConnection = nil
+         end
+         controlHeld = false
+      end
+   end,
+})
+
+local shiftlockActive = false
+local shiftlockConnection = nil
+
+local Button = Tab:CreateButton({
+   Name = "Toggle Shiftlock",
+   Callback = function()
+      shiftlockActive = not shiftlockActive
+      print("Shiftlock " .. (shiftlockActive and "ENABLED" or "DISABLED"))
+      
+      local player = game.Players.LocalPlayer
+      if not player or not player.Character then
+         return
+      end
+      
+      local UserInputService = game:GetService("UserInputService")
+      local RunService = game:GetService("RunService")
+      
+      if shiftlockActive then
+         -- Enable Shiftlock
+         UserInputService:SetMouseBehavior(Enum.MouseBehavior.LockCenter)
+         
+         -- Disconnect old connection if exists
+         if shiftlockConnection then
+            shiftlockConnection:Disconnect()
+         end
+         
+         -- Create Shiftlock camera loop
+         shiftlockConnection = RunService.Heartbeat:Connect(function()
+            if not shiftlockActive then
+               return
+            end
+            
+            local player = game.Players.LocalPlayer
+            if not player or not player.Character then
+               return
+            end
+            
+            local hrp = player.Character:FindFirstChild("HumanoidRootPart")
+            if not hrp then
+               return
+            end
+            
+            local camera = workspace.CurrentCamera
+            local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
+            
+            -- Rotate character based on mouse movement
+            local mouse = player:GetMouse()
+            local rotation = math.atan2(mouse.X - game:GetService("UserInputService"):GetMouseLocation().X, mouse.Y - game:GetService("UserInputService"):GetMouseLocation().Y)
+            
+            -- Position camera behind character with offset
+            local cameraOffset = 5
+            local lookDir = hrp.CFrame.LookVector
+            local cameraPos = hrp.Position + hrp.CFrame.UpVector * 2 - lookDir * cameraOffset
+            
+            camera.CFrame = CFrame.new(cameraPos, hrp.Position + hrp.CFrame.UpVector * 2)
+         end)
+      else
+         -- Disable Shiftlock
+         UserInputService:SetMouseBehavior(Enum.MouseBehavior.Default)
+         
+         if shiftlockConnection then
+            shiftlockConnection:Disconnect()
+            shiftlockConnection = nil
+         end
+      end
+   end,
+})
+
+local Keybind = Tab:CreateKeybind({
+   Name = "Shiftlock Keybind (L)",
+   CurrentKeybind = "L",
+   HoldToInteract = false,
+   Flag = "ShiftlockKeybind",
+   Callback = function(Keybind)
+      shiftlockActive = not shiftlockActive
+      print("Shiftlock " .. (shiftlockActive and "ENABLED" or "DISABLED"))
+      
+      local player = game.Players.LocalPlayer
+      if not player or not player.Character then
+         return
+      end
+      
+      local UserInputService = game:GetService("UserInputService")
+      local RunService = game:GetService("RunService")
+      
+      if shiftlockActive then
+         UserInputService:SetMouseBehavior(Enum.MouseBehavior.LockCenter)
+         
+         if shiftlockConnection then
+            shiftlockConnection:Disconnect()
+         end
+         
+         shiftlockConnection = RunService.Heartbeat:Connect(function()
+            if not shiftlockActive then
+               return
+            end
+            
+            local player = game.Players.LocalPlayer
+            if not player or not player.Character then
+               return
+            end
+            
+            local hrp = player.Character:FindFirstChild("HumanoidRootPart")
+            if not hrp then
+               return
+            end
+            
+            local camera = workspace.CurrentCamera
+            local cameraOffset = 5
+            local lookDir = hrp.CFrame.LookVector
+            local cameraPos = hrp.Position + hrp.CFrame.UpVector * 2 - lookDir * cameraOffset
+            
+            camera.CFrame = CFrame.new(cameraPos, hrp.Position + hrp.CFrame.UpVector * 2)
+         end)
+      else
+         UserInputService:SetMouseBehavior(Enum.MouseBehavior.Default)
+         
+         if shiftlockConnection then
+            shiftlockConnection:Disconnect()
+            shiftlockConnection = nil
+         end
+      end
+   end,
+})
+
+
+local Tab = Window:CreateTab("Visuals", nil) -- Title, Image
+
+
+local Section = Tab:CreateSection("Emote swapper")
+ 
+
+-- Store emote mappings
+local ownedEmotes = {}
+local wantedEmotes = {}
+
+local Input = Tab:CreateInput({
+   Name = "Owned emote 1",
+   CurrentValue = "",
+   PlaceholderText = "enter owned emote here",
+   RemoveTextAfterFocusLost = false,
+   Flag = "OwnedEmote1",
+   Callback = function(Text)
+   ownedEmotes[1] = Text
+   print("owned emote 1: " .. Text)
+   end,
+})
+
+local Input = Tab:CreateInput({
+   Name = "Owned emote 2",
+   CurrentValue = "",
+   PlaceholderText = "enter owned emote here",
+   RemoveTextAfterFocusLost = false,
+   Flag = "OwnedEmote2",
+   Callback = function(Text)
+   ownedEmotes[2] = Text
+   print("owned emote 2: " .. Text)
+   end,
+})
+
+local Input = Tab:CreateInput({
+   Name = "Owned emote 3",
+   CurrentValue = "",
+   PlaceholderText = "enter owned emote here",
+   RemoveTextAfterFocusLost = false,
+   Flag = "OwnedEmote3",
+   Callback = function(Text)
+   print("owned emote 3")
+   end,
+})
+
+local Input = Tab:CreateInput({
+   Name = "Owned emote 4",
+   CurrentValue = "",
+   PlaceholderText = "enter owned emote here",
+   RemoveTextAfterFocusLost = false,
+   Flag = "OwnedEmote4",
+   Callback = function(Text)
+   print("owned emote 4")
+   end,
+})
+
+local Input = Tab:CreateInput({
+   Name = "Owned emote 5",
+   CurrentValue = "",
+   PlaceholderText = "enter owned emote here",
+   RemoveTextAfterFocusLost = false,
+   Flag = "OwnedEmote5",
+   Callback = function(Text)
+   print("owned emote 5")
+   end,
+})
+
+local Input = Tab:CreateInput({
+   Name = "Owned emote 6",
+   CurrentValue = "",
+   PlaceholderText = "enter owned emote here",
+   RemoveTextAfterFocusLost = false,
+   Flag = "OwnedEmote6",
+   Callback = function(Text)
+   print("owned emote 6")
+   end,
+})
+
+
+
+local Section = Tab:CreateSection("Swapper")
+
+
+
+local Input = Tab:CreateInput({
+   Name = "Wanted emote 1",
+   CurrentValue = "",
+   PlaceholderText = "enter Wanted emote here",
+   RemoveTextAfterFocusLost = false,
+   Flag = "WantedEmote1",
+   Callback = function(Text)
+   game:GetService("ReplicatedStorage").Remotes.PlayEmote:FireServer(Text)
+   print ("wanted emote 1")
+   end,
+})
+
+local Input = Tab:CreateInput({
+   Name = "Wanted emote 2",
+   CurrentValue = "",
+   PlaceholderText = "enter wanted emote here",
+   RemoveTextAfterFocusLost = false,
+   Flag = "WantedEmote2",
+   Callback = function(Text)
+   print ("wanted emote 2")
+   end,
+})
+
+local Input = Tab:CreateInput({
+   Name = "Wanted emote 3",
+   CurrentValue = "",
+   PlaceholderText = "enter wanted emote here",
+   RemoveTextAfterFocusLost = false,
+   Flag = "WantedEmote3",
+   Callback = function(Text)
+   print ("wanted emote 3")
+   end,
+})
+
+local Input = Tab:CreateInput({
+   Name = "Wanted emote 4",
+   CurrentValue = "",
+   PlaceholderText = "enter Wanted emote here",
+   RemoveTextAfterFocusLost = false,
+   Flag = "WantedEmote4",
+   Callback = function(Text)
+   print ("wanted emote 4")
+   end,
+})
+
+local Input = Tab:CreateInput({
+   Name = "Wanted emote 5",
+   CurrentValue = "",
+   PlaceholderText = "enter Wanted emote here",
+   RemoveTextAfterFocusLost = false,
+   Flag = "WantedEmote5",
+   Callback = function(Text)
+   print ("wanted emote 5")
+   end,
+})
+
+local Input = Tab:CreateInput({
+   Name = "Wanted emote 6",
+   CurrentValue = "",
+   PlaceholderText = "enter Wanted emote here",
+   RemoveTextAfterFocusLost = false,
+   Flag = "WantedEmote6",
+   Callback = function(Text)
+   print ("wanted emote 6")
+   end,
+})
+
+local Section = Tab:CreateSection("Swap emotes")
+
+
+local Button = Tab:CreateButton({
+   Name = "Apply emote changer",
+   Callback = function()
+   print ("Apply emote changer")
+   print ("To use it, simply turn it on and then do any emote that you put in the owned emote box, it should play the wanted emote intead")
+   end,
+})
+
+
+
+
+local Section = Tab:CreateSection("Cosmetic changer")
+
+local Input = Tab:CreateInput({
+   Name = "Owned cosmetic",
+   CurrentValue = "",
+   PlaceholderText = "ToxicInferno",
+   RemoveTextAfterFocusLost = false,
+   Flag = "OwnedCosmetic",
+   Callback = function(Text)
+   -- The function that takes place when the input is changed
+   -- The variable (Text) is a string for the value in the text box
+   end,
+})
+
+local Input = Tab:CreateInput({
+   Name = "Wanted cosmetic",
+   CurrentValue = "",
+   PlaceholderText = "Broom",
+   RemoveTextAfterFocusLost = false,
+   Flag = "WantedCosmetic",
+   Callback = function(Text)
+   -- The function that takes place when the input is changed
+   -- The variable (Text) is a string for the value in the text box
+   end,
+})
+
+local Button = Tab:CreateButton({
+   Name = "Apply cosmetic ",
+   Callback = function()
+   -- The function that takes place when the button is pressed
+   end,
+})
+
+local Section = Tab:CreateSection("Headless")
+
+local Button = Tab:CreateButton({
+   Name = "Get Headless",
+   Callback = function()
+      local player = game.Players.LocalPlayer
+      if not player or not player.Character then
+         return
+      end
+
+      local head = player.Character:FindFirstChild("Head")
+      if not head then
+         return
+      end
+
+      head.Transparency = 1
+      head.CanCollide = false
+
+      for _, descendant in ipairs(head:GetDescendants()) do
+         if descendant:IsA("Decal") or descendant:IsA("Texture") then
+            descendant.Transparency = 1
+         end
+      end
+
+      local face = head:FindFirstChild("face")
+      if face then
+         face.Transparency = 1
+      end
+   end,
+})
+
+
+local Slider = Tab:CreateSlider({
+   Name = "Fov changer",
+   Range = {0, 200},
+   Increment = 10,
+   Suffix = "slider",
+   CurrentValue = 200,
+   Flag = "FovChangerSetting", -- A flag is the identifier for the configuration file; make sure every element has a different flag if you're using configuration saving to ensure no overlaps
+   Callback = function(Value)
+   game.Workspace.CurrentCamera.FieldOfView = Value 
+   end,
+})
+
+
+
+local Button = Tab:CreateButton({
+   Name = "Fps boost",
+   Callback = function()
+   print ("Fps boost")
+   if game:GetService("RunService"):IsStudio() then
+return end
+   end,
+})
+
+local Button = Tab:CreateButton({
+   Name = "fast graphics",
+   Callback = function()
+  game:GetService("RunService"):Set3dRenderingEnabled(true)
+  print ("fast graphics")
+  settings().Rendering.QualityLevel = 1
+   end,
+})
