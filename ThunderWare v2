@@ -1,4 +1,4 @@
-local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local Rayfield loadstring(game:HttpGet('https://raw.githubusercontent.com/3NMNN/3nmnnm/refs/heads/main/ThunderWareV2')(
 local Window = Rayfield:CreateWindow({
    Name = "ThunderWare  v2",
    Icon = 0, -- Icon in Topbar. Can use Lucide Icons (string) or Roblox Image (number). 0 to use no icon (default).
